@@ -17,14 +17,17 @@ import java.util.Map;
 public class OpenAIClientService implements AIClientService {
 
     private final WebClient webClient;
+    private final String model;
     // 1. 引入 ObjectMapper 用於解析 JSON
     private final ObjectMapper objectMapper;
 
     public OpenAIClientService(
             @Value("${openai.api.key}") String apiKey,
+            @Value("${openai.model:gpt-4o-mini}") String model,
             ObjectMapper objectMapper) { // Spring 會自動注入這個工具
 
         this.objectMapper = objectMapper;
+        this.model = model;
 
         HttpClient httpClient = HttpClient.create()
                 .responseTimeout(Duration.ofSeconds(30));
@@ -40,7 +43,7 @@ public class OpenAIClientService implements AIClientService {
     public String generateSuggestion(String content) {
         try {
             Map<String, Object> body = Map.of(
-                    "model", "gpt-4o-mini",
+                    "model", model,
                     "messages", new Object[]{
                             Map.of("role", "system", "content", "You are a helpful enterprise support assistant. Answer concisely."),
                             Map.of("role", "user", "content", content)
